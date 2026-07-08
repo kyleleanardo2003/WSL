@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav th:fragment="nav" class="nav">
+    <a class="brand" href="/">WSL</a>
+    <div class="nav-links">
+        <a href="/leaderboard">Leaderboard</a>
+        <span sec:authorize="isAuthenticated()"><a href="/submit">Submit a Lift</a></span>
+        <span sec:authorize="isAuthenticated()"><a href="/my-submissions">My Submissions</a></span>
+        <span sec:authorize="hasRole('ADMIN')"><a href="/admin/queue">Review Queue</a></span>
+        <span sec:authorize="!isAuthenticated()"><a href="/login">Log In</a></span>
+        <span sec:authorize="!isAuthenticated()"><a href="/register">Register</a></span>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="logout-form">
+            <button type="submit">Log Out</button>
+        </form>
+    </div>
+</nav>
+</body>
+</html>

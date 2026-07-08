@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Log In · WSL</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<main>
+    <h1>Log In</h1>
+    <div class="card">
+        <p th:if="${param.registered}" class="status-APPROVED">Account created — log in below.</p>
+        <p th:if="${param.error}" class="error">Invalid username or password.</p>
+        <p th:if="${param.logout}">You've been logged out.</p>
+        <form class="stacked" th:action="@{/login}" method="post">
+            <label>Username
+                <input type="text" name="username" required>
+            </label>
+            <label>Password
+                <input type="password" name="password" required>
+            </label>
+            <button type="submit">Log In</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Submissions · WSL</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<main>
+    <h1>My Submissions</h1>
+    <div class="card">
+        <p th:if="${#lists.isEmpty(submissions)}">You haven't submitted any lifts yet. <a href="/submit">Submit one</a>.</p>
+        <table th:unless="${#lists.isEmpty(submissions)}">
+            <thead>
+            <tr>
+                <th>Lift</th>
+                <th>Weight (kg)</th>
+                <th>Bodyweight (kg)</th>
+                <th>Status</th>
+                <th>DOTS</th>
+                <th>Submitted</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${submissions}">
+                <td th:text="${s.liftType}"></td>
+                <td th:text="${s.weightKg}"></td>
+                <td th:text="${s.bodyweightKg}"></td>
+                <td th:text="${s.status}" th:class="'status-' + ${s.status}"></td>
+                <td th:text="${s.dotsScore != null ? #numbers.formatDecimal(s.dotsScore, 1, 2) : '—'}"></td>
+                <td th:text="${#temporals.format(s.submittedAt, 'yyyy-MM-dd HH:mm')}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

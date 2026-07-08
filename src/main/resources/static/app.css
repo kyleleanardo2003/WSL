@@ -1,0 +1,161 @@
+:root {
+    color-scheme: light dark;
+    --accent: #c0392b;
+    --bg: #fafafa;
+    --text: #1c1c1c;
+    --border: #ddd;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    background: var(--text);
+    color: white;
+}
+
+.nav .brand {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: white;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+}
+
+.nav-links {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+}
+
+.nav-links a:hover {
+    text-decoration: underline;
+}
+
+.logout-form {
+    margin: 0;
+}
+
+.logout-form button {
+    background: none;
+    border: none;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+}
+
+main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+}
+
+h1 {
+    margin-top: 0;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    text-align: left;
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    color: #666;
+}
+
+form.stacked {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    max-width: 420px;
+}
+
+label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+input, select {
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font: inherit;
+}
+
+button, .btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.55rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font: inherit;
+}
+
+button:hover, .btn:hover {
+    opacity: 0.9;
+}
+
+.btn-secondary {
+    background: #888;
+}
+
+.error {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.status-PENDING { color: #b8860b; }
+.status-APPROVED { color: #2e7d32; }
+.status-REJECTED { color: #c0392b; }
+
+.review-actions form {
+    display: inline;
+    margin-right: 0.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #121212;
+        --text: #eee;
+        --border: #333;
+    }
+    .card {
+        background: #1c1c1c;
+    }
+}

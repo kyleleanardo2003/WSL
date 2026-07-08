@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Review Queue · WSL</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<main>
+    <h1>Pending Submissions</h1>
+    <p th:if="${#lists.isEmpty(submissions)}">Nothing waiting for review.</p>
+    <div class="card" th:each="s : ${submissions}">
+        <p>
+            <strong th:text="${s.submittedBy.username}"></strong> —
+            <span th:text="${s.liftType}"></span>
+            <span th:text="${s.weightKg} + ' kg'"></span>
+            (bodyweight <span th:text="${s.bodyweightKg} + ' kg'"></span>, <span th:text="${s.gender}"></span>)
+        </p>
+        <p>
+            <video th:if="${s.video}" th:src="@{'/uploads/' + ${s.mediaFilename}}" controls width="480"></video>
+            <img th:unless="${s.video}" th:src="@{'/uploads/' + ${s.mediaFilename}}" width="480" alt="Lift proof">
+        </p>
+        <div class="review-actions">
+            <form th:action="@{'/admin/queue/' + ${s.id} + '/approve'}" method="post">
+                <button type="submit">Approve</button>
+            </form>
+            <form th:action="@{'/admin/queue/' + ${s.id} + '/reject'}" method="post">
+                <input type="text" name="reason" placeholder="Rejection reason (optional)">
+                <button type="submit" class="btn-secondary">Reject</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>
