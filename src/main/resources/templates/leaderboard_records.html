@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Records · Untamed Strength</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<main>
+    <h1>Records</h1>
+    <p><small>One record holder per lift, per USPA weight class.</small></p>
+    <div class="card">
+        <div class="filter-bar">
+            <div class="filter-group">
+                Squat equipment:
+                <a th:href="@{/leaderboard/records(squat='any', unit=${unit}, equipped=${equipped})}" th:classappend="${squat == 'any'} ? 'active'">Any</a>
+                <a th:href="@{/leaderboard/records(squat='sleeves', unit=${unit}, equipped=${equipped})}" th:classappend="${squat == 'sleeves'} ? 'active'">Sleeves only</a>
+                <a th:href="@{/leaderboard/records(squat='wraps', unit=${unit}, equipped=${equipped})}" th:classappend="${squat == 'wraps'} ? 'active'">Wraps only</a>
+            </div>
+            <div class="filter-group">
+                Equipped:
+                <a th:href="@{/leaderboard/records(squat=${squat}, unit=${unit}, equipped=false)}" th:classappend="${!equipped} ? 'active'">Raw only</a>
+                <a th:href="@{/leaderboard/records(squat=${squat}, unit=${unit}, equipped=true)}" th:classappend="${equipped} ? 'active'">Include equipped</a>
+            </div>
+            <div class="filter-group">
+                Units:
+                <a th:href="@{/leaderboard/records(squat=${squat}, unit='kg', equipped=${equipped})}" th:classappend="${unit == 'kg'} ? 'active'">kg</a>
+                <a th:href="@{/leaderboard/records(squat=${squat}, unit='lb', equipped=${equipped})}" th:classappend="${unit == 'lb'} ? 'active'">lb</a>
+            </div>
+        </div>
+        <p th:if="${#maps.isEmpty(groups)}">No records yet.</p>
+    </div>
+
+    <div class="card" th:each="entry : ${groups}">
+        <h2 th:text="${entry.key}"></h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Lift</th>
+                <th>Record Holder</th>
+                <th th:text="'Weight (' + ${unit} + ')'"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="record : ${entry.value}">
+                <td th:text="${record.liftType}"></td>
+                <td>
+                    <span th:text="${record.lifterUsername}"></span>
+                    <a th:if="${record.openPowerliftingUsername != null}"
+                       th:href="'https://www.openpowerlifting.org/u/' + ${record.openPowerliftingUsername}"
+                       target="_blank" rel="noopener" title="OpenPowerlifting profile" class="profile-link">OP</a>
+                    <a th:if="${record.instagramHandle != null}"
+                       th:href="'https://instagram.com/' + ${record.instagramHandle}"
+                       target="_blank" rel="noopener" title="Instagram" class="profile-link">IG</a>
+                </td>
+                <td th:text="${#numbers.formatDecimal(@units.forDisplay(record.weightKg, unit), 1, 1)}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

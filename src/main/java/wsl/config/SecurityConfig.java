@@ -18,7 +18,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2-console/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/", "/leaderboard", "/login", "/register", "/app.css", "/uploads/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/leaderboard", "/leaderboard/weight-class", "/leaderboard/records", "/login", "/register", "/app.css", "/uploads/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/register").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/submit", "/my-submissions").authenticated()

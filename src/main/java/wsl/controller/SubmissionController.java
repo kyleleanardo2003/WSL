@@ -10,11 +10,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import wsl.dto.SubmissionForm;
+import wsl.model.LiftEquipment;
 import wsl.model.LiftType;
 import wsl.model.User;
 import wsl.repository.UserRepository;
+import wsl.service.OpenPowerliftingService;
 import wsl.service.SubmissionService;
+import wsl.service.UserService;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.NoSuchElementException;
 
 @Controller
@@ -22,32 +27,72 @@ public class SubmissionController {
 
     private final SubmissionService submissionService;
     private final UserRepository userRepository;
+    private final UserService userService;
+    private final OpenPowerliftingService openPowerliftingService;
 
-    public SubmissionController(SubmissionService submissionService, UserRepository userRepository) {
+    public SubmissionController(SubmissionService submissionService, UserRepository userRepository,
+                                 UserService userService, OpenPowerliftingService openPowerliftingService) {
         this.submissionService = submissionService;
         this.userRepository = userRepository;
+        this.userService = userService;
+        this.openPowerliftingService = openPowerliftingService;
     }
 
     @GetMapping("/submit")
     public String submitForm(Model model) {
         model.addAttribute("submissionForm", new SubmissionForm());
-        model.addAttribute("liftTypes", LiftType.values());
         return "submit";
     }
 
     @PostMapping("/submit")
     public String submit(@ModelAttribute SubmissionForm submissionForm,
-                          @RequestParam("mediaFile") MultipartFile mediaFile,
+                          @RequestParam(value = "squatMedia", required = false) MultipartFile squatMedia,
+                          @RequestParam(value = "benchMedia", required = false) MultipartFile benchMedia,
+                          @RequestParam(value = "deadliftMedia", required = false) MultipartFile deadliftMedia,
+                          @RequestParam(value = "totalMedia", required = false) MultipartFile totalMedia,
                           @AuthenticationPrincipal UserDetails principal,
                           Model model) {
         User submitter = currentUser(principal);
-        try {
-            submissionService.submit(submitter, submissionForm.getLiftType(), submissionForm.getWeightKg(),
-                    submissionForm.getBodyweightKg(), submissionForm.getGender(), mediaFile);
-        } catch (IllegalArgumentException e) {
-            model.addAttribute("error", e.getMessage());
+        LiftEquipment equipment = "equipped".equalsIgnoreCase(submissionForm.getEquipment())
+                ? LiftEquipment.EQUIPPED
+                : LiftEquipment.RAW;
+
+        record Entry(LiftType liftType, Double weightKg, MultipartFile media) {
+        }
+        List<Entry> entries = List.of(
+                new Entry(LiftType.SQUAT, submissionForm.getSquatWeightKg(), squatMedia),
+                new Entry(LiftType.BENCH, submissionForm.getBenchWeightKg(), benchMedia),
+                new Entry(LiftType.DEADLIFT, submissionForm.getDeadliftWeightKg(), deadliftMedia),
+                new Entry(LiftType.TOTAL, submissionForm.getTotalWeightKg(), totalMedia)
+        );
+
+        List<String> errors = new ArrayList<>();
+        int submittedCount = 0;
+        for (Entry entry : entries) {
+            boolean hasWeight = entry.weightKg() != null && entry.weightKg() > 0;
+            boolean hasMedia = entry.media() != null && !entry.media().isEmpty();
+            if (!hasWeight && !hasMedia) {
+                continue;
+            }
+            if (!hasWeight || !hasMedia) {
+                errors.add(entry.liftType() + ": enter a weight and upload proof to submit this lift.");
+                continue;
+            }
+            try {
+                submissionService.submit(submitter, entry.liftType(), entry.weightKg(),
+                        submissionForm.getBodyweightKg(), submissionForm.getGender(), equipment, entry.media());
+                submittedCount++;
+            } catch (IllegalArgumentException e) {
+                errors.add(entry.liftType() + ": " + e.getMessage());
+            }
+        }
+
+        if (submittedCount == 0) {
+            String message = errors.isEmpty()
+                    ? "Add at least one lift — enter a weight and upload proof."
+                    : String.join(" ", errors);
+            model.addAttribute("error", message);
             model.addAttribute("submissionForm", submissionForm);
-            model.addAttribute("liftTypes", LiftType.values());
             return "submit";
         }
         return "redirect:/my-submissions";
@@ -56,8 +101,54 @@ public class SubmissionController {
     @GetMapping("/my-submissions")
     public String mySubmissions(@AuthenticationPrincipal UserDetails principal, Model model) {
         User user = currentUser(principal);
-        model.addAttribute("submissions", submissionService.submissionsFor(user));
+        populateMySubmissionsModel(model, user);
         return "my_submissions";
+    }
+
+    @PostMapping("/my-submissions/openpowerlifting-search")
+    public String searchOpenPowerlifting(@RequestParam("name") String name,
+                                          @AuthenticationPrincipal UserDetails principal,
+                                          Model model) {
+        User user = currentUser(principal);
+        populateMySubmissionsModel(model, user);
+        model.addAttribute("opSearchName", name);
+        model.addAttribute("opCandidates", openPowerliftingService.searchCandidates(name));
+        return "my_submissions";
+    }
+
+    @PostMapping("/my-submissions/openpowerlifting-username")
+    public String updateOpenPowerliftingUsername(@RequestParam("openPowerliftingUsername") String openPowerliftingUsername,
+                                                   @AuthenticationPrincipal UserDetails principal,
+                                                   Model model) {
+        User user = currentUser(principal);
+        try {
+            userService.updateOpenPowerliftingUsername(user, openPowerliftingUsername);
+        } catch (IllegalArgumentException e) {
+            populateMySubmissionsModel(model, user);
+            model.addAttribute("error", e.getMessage());
+            return "my_submissions";
+        }
+        return "redirect:/my-submissions";
+    }
+
+    @PostMapping("/my-submissions/instagram-handle")
+    public String updateInstagramHandle(@RequestParam("instagramHandle") String instagramHandle,
+                                         @AuthenticationPrincipal UserDetails principal,
+                                         Model model) {
+        User user = currentUser(principal);
+        try {
+            userService.updateInstagramHandle(user, instagramHandle);
+        } catch (IllegalArgumentException e) {
+            populateMySubmissionsModel(model, user);
+            model.addAttribute("error", e.getMessage());
+            return "my_submissions";
+        }
+        return "redirect:/my-submissions";
+    }
+
+    private void populateMySubmissionsModel(Model model, User user) {
+        model.addAttribute("submissions", submissionService.submissionsFor(user));
+        model.addAttribute("user", user);
     }
 
     private User currentUser(UserDetails principal) {

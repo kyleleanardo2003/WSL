@@ -2,6 +2,7 @@ package wsl.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import wsl.model.LiftEquipment;
 import wsl.model.LiftSubmission;
 import wsl.model.LiftType;
 import wsl.model.SubmissionStatus;
@@ -28,7 +29,7 @@ public class SubmissionService {
     }
 
     public LiftSubmission submit(User submitter, LiftType liftType, double weightKg, double bodyweightKg,
-                                  String gender, MultipartFile media) {
+                                  String gender, LiftEquipment equipment, MultipartFile media) {
         if (liftType == null) {
             throw new IllegalArgumentException("Choose a lift type.");
         }
@@ -50,6 +51,7 @@ public class SubmissionService {
             submission.setWeightKg(weightKg);
             submission.setBodyweightKg(bodyweightKg);
             submission.setGender(gender);
+            submission.setEquipment(equipment == null ? LiftEquipment.RAW : equipment);
             submission.setMediaFilename(storedFilename);
             submission.setMediaContentType(media.getContentType());
             submission.setStatus(SubmissionStatus.PENDING);

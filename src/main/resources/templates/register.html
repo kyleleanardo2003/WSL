@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Register · WSL</title>
+    <title>Register · Untamed Strength</title>
     <link rel="stylesheet" th:href="@{/app.css}">
 </head>
 <body>
@@ -14,9 +14,6 @@
         <form class="stacked" th:action="@{/register}" th:object="${registrationForm}" method="post">
             <label>Username
                 <input type="text" th:field="*{username}" required>
-            </label>
-            <label>Email
-                <input type="email" th:field="*{email}" required>
             </label>
             <label>Password
                 <input type="password" th:field="*{password}" required>

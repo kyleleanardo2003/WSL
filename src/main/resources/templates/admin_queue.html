@@ -2,13 +2,19 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Review Queue · WSL</title>
+    <title>Review Queue · Untamed Strength</title>
     <link rel="stylesheet" th:href="@{/app.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 <main>
     <h1>Pending Submissions</h1>
+    <div class="card">
+        <p th:if="${seedResult}" class="status-APPROVED" th:text="${seedResult}"></p>
+        <form th:action="@{/admin/seed-lifters}" method="post">
+            <button type="submit">Load real lifters from OpenPowerlifting</button>
+        </form>
+    </div>
     <p th:if="${#lists.isEmpty(submissions)}">Nothing waiting for review.</p>
     <div class="card" th:each="s : ${submissions}">
         <p>

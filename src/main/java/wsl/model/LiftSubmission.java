@@ -24,6 +24,9 @@ public class LiftSubmission {
 
     private String gender;
 
+    @Enumerated(EnumType.STRING)
+    private LiftEquipment equipment;
+
     private String mediaFilename;
 
     private String mediaContentType;
@@ -85,6 +88,18 @@ public class LiftSubmission {
 
     public void setGender(String gender) {
         this.gender = gender;
+    }
+
+    public LiftEquipment getEquipment() {
+        return equipment;
+    }
+
+    public void setEquipment(LiftEquipment equipment) {
+        this.equipment = equipment;
+    }
+
+    public boolean isEquipped() {
+        return equipment == LiftEquipment.EQUIPPED;
     }
 
     public String getMediaFilename() {

@@ -31,7 +31,7 @@ public class AuthController {
     @PostMapping("/register")
     public String register(@ModelAttribute RegistrationForm registrationForm, Model model) {
         try {
-            userService.register(registrationForm.getUsername(), registrationForm.getEmail(), registrationForm.getPassword());
+            userService.register(registrationForm.getUsername(), registrationForm.getPassword());
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("registrationForm", registrationForm);

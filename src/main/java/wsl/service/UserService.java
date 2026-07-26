@@ -13,18 +13,20 @@ import wsl.model.User;
 import wsl.repository.UserRepository;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
 @Service
 public class UserService implements UserDetailsService {
+
+    private static final Pattern OPENPOWERLIFTING_USERNAME_PATTERN = Pattern.compile("[A-Za-z0-9]{1,50}");
+    private static final Pattern INSTAGRAM_HANDLE_PATTERN = Pattern.compile("[A-Za-z0-9._]{1,30}");
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Value("${wsl.admin.username:}")
     private String adminUsername;
-
-    @Value("${wsl.admin.email:admin@wsl.local}")
-    private String adminEmail;
 
     @Value("${wsl.admin.password:}")
     private String adminPassword;
@@ -42,19 +44,15 @@ public class UserService implements UserDetailsService {
         if (userRepository.existsByRole(Role.ADMIN)) {
             return;
         }
-        User admin = new User(adminUsername, adminEmail, passwordEncoder.encode(adminPassword), Role.ADMIN);
+        User admin = new User(adminUsername, passwordEncoder.encode(adminPassword), Role.ADMIN);
         userRepository.save(admin);
     }
 
-    public User register(String username, String email, String rawPassword) {
+    public User register(String username, String rawPassword) {
         String normalizedUsername = username == null ? "" : username.trim();
-        String normalizedEmail = email == null ? "" : email.trim().toLowerCase();
 
         if (normalizedUsername.length() < 3) {
             throw new IllegalArgumentException("Username must be at least 3 characters.");
-        }
-        if (!normalizedEmail.contains("@")) {
-            throw new IllegalArgumentException("Enter a valid email address.");
         }
         if (rawPassword == null || rawPassword.length() < 8) {
             throw new IllegalArgumentException("Password must be at least 8 characters.");
@@ -62,11 +60,37 @@ public class UserService implements UserDetailsService {
         if (userRepository.existsByUsername(normalizedUsername)) {
             throw new IllegalArgumentException("Username is already taken.");
         }
-        if (userRepository.existsByEmail(normalizedEmail)) {
-            throw new IllegalArgumentException("Email is already registered.");
-        }
-        User user = new User(normalizedUsername, normalizedEmail, passwordEncoder.encode(rawPassword), Role.USER);
+        User user = new User(normalizedUsername, passwordEncoder.encode(rawPassword), Role.USER);
         return userRepository.save(user);
+    }
+
+    public User updateOpenPowerliftingUsername(User user, String openPowerliftingUsername) {
+        String normalized = normalize(openPowerliftingUsername);
+        if (normalized != null && !OPENPOWERLIFTING_USERNAME_PATTERN.matcher(normalized).matches()) {
+            throw new IllegalArgumentException("That doesn't look like a valid OpenPowerlifting username.");
+        }
+        user.setOpenPowerliftingUsername(normalized == null ? null : normalized.toLowerCase(Locale.ROOT));
+        return userRepository.save(user);
+    }
+
+    public User updateInstagramHandle(User user, String instagramHandle) {
+        String normalized = normalize(instagramHandle);
+        if (normalized != null && normalized.startsWith("@")) {
+            normalized = normalized.substring(1);
+        }
+        if (normalized != null && !INSTAGRAM_HANDLE_PATTERN.matcher(normalized).matches()) {
+            throw new IllegalArgumentException("That doesn't look like a valid Instagram handle.");
+        }
+        user.setInstagramHandle(normalized);
+        return userRepository.save(user);
+    }
+
+    private String normalize(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     @Override

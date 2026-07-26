@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>By Weight Class · Untamed Strength</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<main>
+    <h1>Leaderboard by Weight Class</h1>
+    <p><small>USPA raw weight classes, ranked by Total. Lifters need a Total (either a submitted/OpenPowerlifting total, or squat + bench + deadlift all present) to appear here.</small></p>
+    <div class="card">
+        <div class="filter-bar">
+            <div class="filter-group">
+                Squat equipment:
+                <a th:href="@{/leaderboard/weight-class(squat='any', unit=${unit}, equipped=${equipped})}" th:classappend="${squat == 'any'} ? 'active'">Any</a>
+                <a th:href="@{/leaderboard/weight-class(squat='sleeves', unit=${unit}, equipped=${equipped})}" th:classappend="${squat == 'sleeves'} ? 'active'">Sleeves only</a>
+                <a th:href="@{/leaderboard/weight-class(squat='wraps', unit=${unit}, equipped=${equipped})}" th:classappend="${squat == 'wraps'} ? 'active'">Wraps only</a>
+            </div>
+            <div class="filter-group">
+                Equipped:
+                <a th:href="@{/leaderboard/weight-class(squat=${squat}, unit=${unit}, equipped=false)}" th:classappend="${!equipped} ? 'active'">Raw only</a>
+                <a th:href="@{/leaderboard/weight-class(squat=${squat}, unit=${unit}, equipped=true)}" th:classappend="${equipped} ? 'active'">Include equipped</a>
+            </div>
+            <div class="filter-group">
+                Units:
+                <a th:href="@{/leaderboard/weight-class(squat=${squat}, unit='kg', equipped=${equipped})}" th:classappend="${unit == 'kg'} ? 'active'">kg</a>
+                <a th:href="@{/leaderboard/weight-class(squat=${squat}, unit='lb', equipped=${equipped})}" th:classappend="${unit == 'lb'} ? 'active'">lb</a>
+            </div>
+        </div>
+        <p th:if="${#maps.isEmpty(groups)}">No lifters with a full total yet.</p>
+    </div>
+
+    <div class="card" th:each="entry : ${groups}">
+        <h2 th:text="${entry.key}"></h2>
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Lifter</th>
+                <th th:text="'Squat (' + ${unit} + ')'"></th>
+                <th th:text="'Bench (' + ${unit} + ')'"></th>
+                <th th:text="'Deadlift (' + ${unit} + ')'"></th>
+                <th th:text="'Total (' + ${unit} + ')'"></th>
+                <th th:text="'Bodyweight (' + ${unit} + ')'"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r, iter : ${entry.value}">
+                <td th:text="${iter.count}"></td>
+                <td>
+                    <span th:text="${r.lifterUsername}"></span>
+                    <a th:if="${r.openPowerliftingUsername != null}"
+                       th:href="'https://www.openpowerlifting.org/u/' + ${r.openPowerliftingUsername}"
+                       target="_blank" rel="noopener" title="OpenPowerlifting profile" class="profile-link">OP</a>
+                    <a th:if="${r.instagramHandle != null}"
+                       th:href="'https://instagram.com/' + ${r.instagramHandle}"
+                       target="_blank" rel="noopener" title="Instagram" class="profile-link">IG</a>
+                </td>
+                <td>
+                    <span th:if="${r.squatKg != null}" th:text="${#numbers.formatDecimal(@units.forDisplay(r.squatKg, unit), 1, 1)}"></span>
+                    <span th:unless="${r.squatKg != null}">—</span>
+                    <span th:if="${r.squatSourced}" class="badge-op" title="Sourced from this lifter's OpenPowerlifting record">OP</span>
+                </td>
+                <td>
+                    <span th:if="${r.benchKg != null}" th:text="${#numbers.formatDecimal(@units.forDisplay(r.benchKg, unit), 1, 1)}"></span>
+                    <span th:unless="${r.benchKg != null}">—</span>
+                    <span th:if="${r.benchSourced}" class="badge-op" title="Sourced from this lifter's OpenPowerlifting record">OP</span>
+                </td>
+                <td>
+                    <span th:if="${r.deadliftKg != null}" th:text="${#numbers.formatDecimal(@units.forDisplay(r.deadliftKg, unit), 1, 1)}"></span>
+                    <span th:unless="${r.deadliftKg != null}">—</span>
+                    <span th:if="${r.deadliftSourced}" class="badge-op" title="Sourced from this lifter's OpenPowerlifting record">OP</span>
+                </td>
+                <td>
+                    <span th:text="${#numbers.formatDecimal(@units.forDisplay(r.totalKg, unit), 1, 1)}"></span>
+                    <span th:if="${r.totalSourced}" class="badge-op" title="Sourced from this lifter's OpenPowerlifting record">OP</span>
+                </td>
+                <td th:text="${#numbers.formatDecimal(@units.forDisplay(r.bodyweightKg, unit), 1, 1)}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

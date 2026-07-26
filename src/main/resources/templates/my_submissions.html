@@ -2,13 +2,72 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>My Submissions · WSL</title>
+    <title>My Submissions · Untamed Strength</title>
     <link rel="stylesheet" th:href="@{/app.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 <main>
     <h1>My Submissions</h1>
+    <p th:if="${error}" class="error" th:text="${error}"></p>
+
+    <div class="card">
+        <h2>OpenPowerlifting profile</h2>
+        <div th:if="${user.openPowerliftingUsername != null}">
+            <p>Linked to
+                <a th:href="'https://www.openpowerlifting.org/u/' + ${user.openPowerliftingUsername}"
+                   th:text="${user.openPowerliftingUsername}" target="_blank" rel="noopener"></a>.
+            </p>
+            <form th:action="@{/my-submissions/openpowerlifting-username}" method="post">
+                <input type="hidden" name="openPowerliftingUsername" value="">
+                <button type="submit" class="btn-secondary">Unlink</button>
+            </form>
+        </div>
+        <div th:unless="${user.openPowerliftingUsername != null}">
+            <p>Not linked yet — search your name to find your OpenPowerlifting competition results.</p>
+        </div>
+
+        <form class="stacked" th:action="@{/my-submissions/openpowerlifting-search}" method="post">
+            <label>Search your name on OpenPowerlifting
+                <input type="text" name="name" th:value="${opSearchName}" placeholder="e.g. John Haack">
+            </label>
+            <button type="submit">Search</button>
+        </form>
+
+        <div th:if="${opCandidates != null}">
+            <p th:if="${#lists.isEmpty(opCandidates)}">No OpenPowerlifting results found for that name.</p>
+            <div th:unless="${#lists.isEmpty(opCandidates)}">
+                <div th:each="c : ${opCandidates}" class="op-candidate">
+                    <p>
+                        <strong th:text="${c.displayName}"></strong> —
+                        <span th:text="${c.sex}"></span>,
+                        best total <span th:text="${c.bestTotalKg != null ? c.bestTotalKg + ' kg' : '—'}"></span>,
+                        most recent: <span th:text="${c.mostRecentMeetSummary}"></span>
+                    </p>
+                    <form th:action="@{/my-submissions/openpowerlifting-username}" method="post">
+                        <input type="hidden" name="openPowerliftingUsername" th:value="${c.username}">
+                        <button type="submit">This is me</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Instagram</h2>
+        <p th:if="${user.instagramHandle != null}">
+            Linked to <a th:href="'https://instagram.com/' + ${user.instagramHandle}"
+                          th:text="'@' + ${user.instagramHandle}" target="_blank" rel="noopener"></a>.
+        </p>
+        <form class="stacked" th:action="@{/my-submissions/instagram-handle}" method="post">
+            <label>Instagram handle
+                <input type="text" name="instagramHandle" th:value="${user.instagramHandle}" placeholder="e.g. yourhandle">
+                <small>Leave blank to unlink.</small>
+            </label>
+            <button type="submit">Save</button>
+        </form>
+    </div>
+
     <div class="card">
         <p th:if="${#lists.isEmpty(submissions)}">You haven't submitted any lifts yet. <a href="/submit">Submit one</a>.</p>
         <table th:unless="${#lists.isEmpty(submissions)}">

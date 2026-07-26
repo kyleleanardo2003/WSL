@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Leaderboard · WSL</title>
+    <title>Leaderboard · Untamed Strength</title>
     <link rel="stylesheet" th:href="@{/app.css}">
 </head>
 <body>
@@ -10,26 +10,79 @@
 <main>
     <h1>Leaderboard</h1>
     <div class="card">
-        <p th:if="${#lists.isEmpty(submissions)}">No approved lifts yet — <a href="/submit">be the first</a>.</p>
-        <table th:unless="${#lists.isEmpty(submissions)}">
+        <div class="filter-bar">
+            <div class="filter-group">
+                Sort by:
+                <a th:href="@{/leaderboard(sort='dots', squat=${squat}, unit=${unit}, equipped=${equipped})}" th:classappend="${sort == 'dots'} ? 'active'">DOTS</a>
+                <a th:href="@{/leaderboard(sort='total', squat=${squat}, unit=${unit}, equipped=${equipped})}" th:classappend="${sort == 'total'} ? 'active'">Total</a>
+            </div>
+            <div class="filter-group">
+                Squat equipment:
+                <a th:href="@{/leaderboard(sort=${sort}, squat='any', unit=${unit}, equipped=${equipped})}" th:classappend="${squat == 'any'} ? 'active'">Any</a>
+                <a th:href="@{/leaderboard(sort=${sort}, squat='sleeves', unit=${unit}, equipped=${equipped})}" th:classappend="${squat == 'sleeves'} ? 'active'">Sleeves only</a>
+                <a th:href="@{/leaderboard(sort=${sort}, squat='wraps', unit=${unit}, equipped=${equipped})}" th:classappend="${squat == 'wraps'} ? 'active'">Wraps only</a>
+            </div>
+            <div class="filter-group">
+                Equipped:
+                <a th:href="@{/leaderboard(sort=${sort}, squat=${squat}, unit=${unit}, equipped=false)}" th:classappend="${!equipped} ? 'active'">Raw only</a>
+                <a th:href="@{/leaderboard(sort=${sort}, squat=${squat}, unit=${unit}, equipped=true)}" th:classappend="${equipped} ? 'active'">Include equipped</a>
+            </div>
+            <div class="filter-group">
+                Units:
+                <a th:href="@{/leaderboard(sort=${sort}, squat=${squat}, unit='kg', equipped=${equipped})}" th:classappend="${unit == 'kg'} ? 'active'">kg</a>
+                <a th:href="@{/leaderboard(sort=${sort}, squat=${squat}, unit='lb', equipped=${equipped})}" th:classappend="${unit == 'lb'} ? 'active'">lb</a>
+            </div>
+        </div>
+        <p th:if="${#lists.isEmpty(rows)}">No approved lifts yet — <a href="/submit">be the first</a>.</p>
+        <table th:unless="${#lists.isEmpty(rows)}">
             <thead>
             <tr>
                 <th>#</th>
                 <th>Lifter</th>
-                <th>Lift</th>
-                <th>Weight (kg)</th>
-                <th>Bodyweight (kg)</th>
+                <th th:text="'Squat (' + ${unit} + ')'"></th>
+                <th th:text="'Bench (' + ${unit} + ')'"></th>
+                <th th:text="'Deadlift (' + ${unit} + ')'"></th>
+                <th th:text="'Total (' + ${unit} + ')'"></th>
+                <th th:text="'Bodyweight (' + ${unit} + ')'"></th>
+                <th>Class</th>
                 <th>DOTS</th>
             </tr>
             </thead>
             <tbody>
-            <tr th:each="s, iter : ${submissions}">
+            <tr th:each="r, iter : ${rows}">
                 <td th:text="${iter.count}"></td>
-                <td th:text="${s.submittedBy.username}"></td>
-                <td th:text="${s.liftType}"></td>
-                <td th:text="${s.weightKg}"></td>
-                <td th:text="${s.bodyweightKg}"></td>
-                <td th:text="${#numbers.formatDecimal(s.dotsScore, 1, 2)}"></td>
+                <td>
+                    <span th:text="${r.lifterUsername}"></span>
+                    <a th:if="${r.openPowerliftingUsername != null}"
+                       th:href="'https://www.openpowerlifting.org/u/' + ${r.openPowerliftingUsername}"
+                       target="_blank" rel="noopener" title="OpenPowerlifting profile" class="profile-link">OP</a>
+                    <a th:if="${r.instagramHandle != null}"
+                       th:href="'https://instagram.com/' + ${r.instagramHandle}"
+                       target="_blank" rel="noopener" title="Instagram" class="profile-link">IG</a>
+                </td>
+                <td>
+                    <span th:if="${r.squatKg != null}" th:text="${#numbers.formatDecimal(@units.forDisplay(r.squatKg, unit), 1, 1)}"></span>
+                    <span th:unless="${r.squatKg != null}">—</span>
+                    <span th:if="${r.squatSourced}" class="badge-op" title="Sourced from this lifter's OpenPowerlifting record">OP</span>
+                </td>
+                <td>
+                    <span th:if="${r.benchKg != null}" th:text="${#numbers.formatDecimal(@units.forDisplay(r.benchKg, unit), 1, 1)}"></span>
+                    <span th:unless="${r.benchKg != null}">—</span>
+                    <span th:if="${r.benchSourced}" class="badge-op" title="Sourced from this lifter's OpenPowerlifting record">OP</span>
+                </td>
+                <td>
+                    <span th:if="${r.deadliftKg != null}" th:text="${#numbers.formatDecimal(@units.forDisplay(r.deadliftKg, unit), 1, 1)}"></span>
+                    <span th:unless="${r.deadliftKg != null}">—</span>
+                    <span th:if="${r.deadliftSourced}" class="badge-op" title="Sourced from this lifter's OpenPowerlifting record">OP</span>
+                </td>
+                <td>
+                    <span th:if="${r.totalKg != null}" th:text="${#numbers.formatDecimal(@units.forDisplay(r.totalKg, unit), 1, 1)}"></span>
+                    <span th:unless="${r.totalKg != null}">—</span>
+                    <span th:if="${r.totalSourced}" class="badge-op" title="Sourced from this lifter's OpenPowerlifting record">OP</span>
+                </td>
+                <td th:text="${#numbers.formatDecimal(@units.forDisplay(r.bodyweightKg, unit), 1, 1)}"></td>
+                <td th:text="${r.weightClass}"></td>
+                <td th:text="${#numbers.formatDecimal(r.dotsScore, 1, 2)}"></td>
             </tr>
             </tbody>
         </table>

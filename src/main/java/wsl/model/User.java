@@ -15,9 +15,6 @@ public class User {
     @Column(unique = true, nullable = false)
     private String username;
 
-    @Column(unique = true, nullable = false)
-    private String email;
-
     @Column(nullable = false)
     private String passwordHash;
 
@@ -25,13 +22,16 @@ public class User {
     @Column(nullable = false)
     private Role role = Role.USER;
 
+    private String openPowerliftingUsername;
+
+    private String instagramHandle;
+
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public User() {}
 
-    public User(String username, String email, String passwordHash, Role role) {
+    public User(String username, String passwordHash, Role role) {
         this.username = username;
-        this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
     }
@@ -48,14 +48,6 @@ public class User {
         this.username = username;
     }
 
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
     public String getPasswordHash() {
         return passwordHash;
     }
@@ -70,6 +62,22 @@ public class User {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public String getOpenPowerliftingUsername() {
+        return openPowerliftingUsername;
+    }
+
+    public void setOpenPowerliftingUsername(String openPowerliftingUsername) {
+        this.openPowerliftingUsername = openPowerliftingUsername;
+    }
+
+    public String getInstagramHandle() {
+        return instagramHandle;
+    }
+
+    public void setInstagramHandle(String instagramHandle) {
+        this.instagramHandle = instagramHandle;
     }
 
     public LocalDateTime getCreatedAt() {

@@ -2,24 +2,16 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Submit a Lift · WSL</title>
+    <title>Submit a Lift · Untamed Strength</title>
     <link rel="stylesheet" th:href="@{/app.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 <main>
-    <h1>Submit a Lift</h1>
+    <h1>Submit Lifts</h1>
     <div class="card">
         <p th:if="${error}" class="error" th:text="${error}"></p>
         <form class="stacked" th:action="@{/submit}" th:object="${submissionForm}" method="post" enctype="multipart/form-data">
-            <label>Lift
-                <select th:field="*{liftType}">
-                    <option th:each="type : ${liftTypes}" th:value="${type}" th:text="${type}"></option>
-                </select>
-            </label>
-            <label>Weight lifted (kg)
-                <input type="number" step="0.5" th:field="*{weightKg}" required>
-            </label>
             <label>Bodyweight (kg)
                 <input type="number" step="0.5" th:field="*{bodyweightKg}" required>
             </label>
@@ -29,9 +21,55 @@
                     <option value="female">Female</option>
                 </select>
             </label>
-            <label>Video or photo proof
-                <input type="file" name="mediaFile" accept="image/*,video/*" required>
+            <label>Equipment
+                <select th:field="*{equipment}">
+                    <option value="raw">Raw (incl. sleeves/wraps)</option>
+                    <option value="equipped">Equipped (single/multi-ply)</option>
+                </select>
             </label>
+
+            <p><small>Fill in the lifts you want to submit this session — leave the rest blank.</small></p>
+
+            <fieldset>
+                <legend>Squat</legend>
+                <label>Weight lifted (kg)
+                    <input type="number" step="0.5" th:field="*{squatWeightKg}">
+                </label>
+                <label>Video or photo proof
+                    <input type="file" name="squatMedia" accept="image/*,video/*">
+                </label>
+            </fieldset>
+
+            <fieldset>
+                <legend>Bench</legend>
+                <label>Weight lifted (kg)
+                    <input type="number" step="0.5" th:field="*{benchWeightKg}">
+                </label>
+                <label>Video or photo proof
+                    <input type="file" name="benchMedia" accept="image/*,video/*">
+                </label>
+            </fieldset>
+
+            <fieldset>
+                <legend>Deadlift</legend>
+                <label>Weight lifted (kg)
+                    <input type="number" step="0.5" th:field="*{deadliftWeightKg}">
+                </label>
+                <label>Video or photo proof
+                    <input type="file" name="deadliftMedia" accept="image/*,video/*">
+                </label>
+            </fieldset>
+
+            <fieldset>
+                <legend>Total</legend>
+                <label>Weight lifted (kg)
+                    <input type="number" step="0.5" th:field="*{totalWeightKg}">
+                </label>
+                <label>Video or photo proof
+                    <input type="file" name="totalMedia" accept="image/*,video/*">
+                </label>
+            </fieldset>
+
             <button type="submit">Submit for Review</button>
         </form>
     </div>
