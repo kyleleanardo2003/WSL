@@ -17,6 +17,28 @@
     </div>
 
     <div class="card">
+        <h2>Reset a Lifter's Password</h2>
+        <p><small>Resets the account's password to the shared default (<code th:text="${T(wsl.service.UserService).DEFAULT_RESET_PASSWORD}">password</code>) so they can log back in and set their own.</small></p>
+        <p th:if="${resetPasswordError}" class="error" th:text="${resetPasswordError}"></p>
+        <p th:if="${resetPasswordResult}" class="status-APPROVED" th:text="${resetPasswordResult}"></p>
+        <form th:action="@{/admin/users/reset-password}" method="post">
+            <input type="text" name="username" placeholder="Username" required minlength="3">
+            <button type="submit" class="btn-secondary">Reset Password</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Clear an Athlete</h2>
+        <p><small>Deletes the account and all of its lifts (and proof media) for now. This can't be undone.</small></p>
+        <p th:if="${clearAthleteError}" class="error" th:text="${clearAthleteError}"></p>
+        <p th:if="${clearAthleteResult}" class="status-APPROVED" th:text="${clearAthleteResult}"></p>
+        <form th:action="@{/admin/users/clear}" method="post" onsubmit="return confirm('Delete this athlete and all their lifts? This can\'t be undone.');">
+            <input type="text" name="username" placeholder="Username" required minlength="3">
+            <button type="submit" class="btn-secondary">Clear Athlete</button>
+        </form>
+    </div>
+
+    <div class="card">
         <h2>Add a Lift for a Lifter</h2>
         <p><small>If the name doesn't match an existing account, a placeholder account is created.
             The lifter can later register with that exact username to claim it, log in, and submit
@@ -53,16 +75,16 @@
                 no proof media required.</small></p>
 
             <label>Squat (<span class="admin-unit-label" th:text="${adminLiftForm.unit}">kg</span>)
-                <input type="number" step="0.5" th:field="*{squatWeight}">
+                <input type="number" step="0.5" id="adminSquatWeight" th:field="*{squatWeight}">
             </label>
             <label>Bench (<span class="admin-unit-label" th:text="${adminLiftForm.unit}">kg</span>)
-                <input type="number" step="0.5" th:field="*{benchWeight}">
+                <input type="number" step="0.5" id="adminBenchWeight" th:field="*{benchWeight}">
             </label>
             <label>Deadlift (<span class="admin-unit-label" th:text="${adminLiftForm.unit}">kg</span>)
-                <input type="number" step="0.5" th:field="*{deadliftWeight}">
+                <input type="number" step="0.5" id="adminDeadliftWeight" th:field="*{deadliftWeight}">
             </label>
-            <label>Total (<span class="admin-unit-label" th:text="${adminLiftForm.unit}">kg</span>)
-                <input type="number" step="0.5" th:field="*{totalWeight}">
+            <label>Total (<span class="admin-unit-label" th:text="${adminLiftForm.unit}">kg</span>) — auto-calculated from squat + bench + deadlift when all three are filled in
+                <input type="number" step="0.5" id="adminTotalWeight" th:field="*{totalWeight}">
             </label>
 
             <button type="submit">Add Lift(s)</button>
@@ -73,6 +95,34 @@
                     el.textContent = this.value;
                 }, this);
             });
+
+            (function () {
+                var squat = document.getElementById('adminSquatWeight');
+                var bench = document.getElementById('adminBenchWeight');
+                var deadlift = document.getElementById('adminDeadliftWeight');
+                var total = document.getElementById('adminTotalWeight');
+                var totalIsAutoCalculated = false;
+
+                function recalcTotal() {
+                    var sum = squat.valueAsNumber + bench.valueAsNumber + deadlift.valueAsNumber;
+                    if (squat.value === '' || bench.value === '' || deadlift.value === '' || !Number.isFinite(sum)) {
+                        if (totalIsAutoCalculated) {
+                            total.value = '';
+                            totalIsAutoCalculated = false;
+                        }
+                        return;
+                    }
+                    total.value = Math.round(sum * 2) / 2;
+                    totalIsAutoCalculated = true;
+                }
+
+                [squat, bench, deadlift].forEach(function (input) {
+                    input.addEventListener('input', recalcTotal);
+                });
+                total.addEventListener('input', function () {
+                    totalIsAutoCalculated = false;
+                });
+            })();
         </script>
     </div>
     <p th:if="${#lists.isEmpty(submissions)}">Nothing waiting for review.</p>

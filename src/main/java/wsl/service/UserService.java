@@ -8,6 +8,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import wsl.model.Role;
 import wsl.model.User;
 import wsl.repository.UserRepository;
@@ -23,9 +24,11 @@ public class UserService implements UserDetailsService {
 
     private static final Pattern OPENPOWERLIFTING_USERNAME_PATTERN = Pattern.compile("[A-Za-z0-9]{1,50}");
     private static final Pattern INSTAGRAM_HANDLE_PATTERN = Pattern.compile("[A-Za-z0-9._]{1,30}");
+    public static final String DEFAULT_RESET_PASSWORD = "password";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final SubmissionService submissionService;
 
     @Value("${wsl.admin.username:}")
     private String adminUsername;
@@ -33,9 +36,11 @@ public class UserService implements UserDetailsService {
     @Value("${wsl.admin.password:}")
     private String adminPassword;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
+                        SubmissionService submissionService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.submissionService = submissionService;
     }
 
     @PostConstruct
@@ -93,6 +98,33 @@ public class UserService implements UserDetailsService {
             placeholder.setClaimed(false);
             return userRepository.save(placeholder);
         });
+    }
+
+    /**
+     * Resets a lifter's password back to the shared default so they can log
+     * back in and set a real password themselves.
+     */
+    public User resetPasswordToDefault(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("No account found for " + username));
+        user.setPasswordHash(passwordEncoder.encode(DEFAULT_RESET_PASSWORD));
+        return userRepository.save(user);
+    }
+
+    /**
+     * Clears an athlete entirely: their submissions (and proof media) and the
+     * account itself. Admin accounts are exempt so this can't be used to lock
+     * out the only admin.
+     */
+    @Transactional
+    public void deleteAthlete(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("No account found for " + username));
+        if (user.getRole() == Role.ADMIN) {
+            throw new IllegalArgumentException("Can't clear an admin account.");
+        }
+        submissionService.deleteAllSubmissionsFor(user);
+        userRepository.delete(user);
     }
 
     public User updateOpenPowerliftingUsername(User user, String openPowerliftingUsername) {

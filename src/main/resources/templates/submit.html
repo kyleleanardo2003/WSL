@@ -40,7 +40,7 @@
             <fieldset>
                 <legend>Squat</legend>
                 <label>Weight lifted (<span class="unit-label" th:text="${submissionForm.unit}">kg</span>)
-                    <input type="number" step="0.5" th:field="*{squatWeight}">
+                    <input type="number" step="0.5" id="squatWeight" th:field="*{squatWeight}">
                 </label>
                 <label>Video or photo proof
                     <input type="file" name="squatMedia" accept="image/*,video/*">
@@ -50,7 +50,7 @@
             <fieldset>
                 <legend>Bench</legend>
                 <label>Weight lifted (<span class="unit-label" th:text="${submissionForm.unit}">kg</span>)
-                    <input type="number" step="0.5" th:field="*{benchWeight}">
+                    <input type="number" step="0.5" id="benchWeight" th:field="*{benchWeight}">
                 </label>
                 <label>Video or photo proof
                     <input type="file" name="benchMedia" accept="image/*,video/*">
@@ -60,7 +60,7 @@
             <fieldset>
                 <legend>Deadlift</legend>
                 <label>Weight lifted (<span class="unit-label" th:text="${submissionForm.unit}">kg</span>)
-                    <input type="number" step="0.5" th:field="*{deadliftWeight}">
+                    <input type="number" step="0.5" id="deadliftWeight" th:field="*{deadliftWeight}">
                 </label>
                 <label>Video or photo proof
                     <input type="file" name="deadliftMedia" accept="image/*,video/*">
@@ -69,8 +69,8 @@
 
             <fieldset>
                 <legend>Total</legend>
-                <label>Weight lifted (<span class="unit-label" th:text="${submissionForm.unit}">kg</span>)
-                    <input type="number" step="0.5" th:field="*{totalWeight}">
+                <label>Weight lifted (<span class="unit-label" th:text="${submissionForm.unit}">kg</span>) — auto-calculated from squat + bench + deadlift when all three are filled in
+                    <input type="number" step="0.5" id="totalWeight" th:field="*{totalWeight}">
                 </label>
                 <label>Video or photo proof
                     <input type="file" name="totalMedia" accept="image/*,video/*">
@@ -85,6 +85,34 @@
                     el.textContent = this.value;
                 }, this);
             });
+
+            (function () {
+                var squat = document.getElementById('squatWeight');
+                var bench = document.getElementById('benchWeight');
+                var deadlift = document.getElementById('deadliftWeight');
+                var total = document.getElementById('totalWeight');
+                var totalIsAutoCalculated = false;
+
+                function recalcTotal() {
+                    var sum = squat.valueAsNumber + bench.valueAsNumber + deadlift.valueAsNumber;
+                    if (squat.value === '' || bench.value === '' || deadlift.value === '' || !Number.isFinite(sum)) {
+                        if (totalIsAutoCalculated) {
+                            total.value = '';
+                            totalIsAutoCalculated = false;
+                        }
+                        return;
+                    }
+                    total.value = Math.round(sum * 2) / 2;
+                    totalIsAutoCalculated = true;
+                }
+
+                [squat, bench, deadlift].forEach(function (input) {
+                    input.addEventListener('input', recalcTotal);
+                });
+                total.addEventListener('input', function () {
+                    totalIsAutoCalculated = false;
+                });
+            })();
         </script>
     </div>
 </main>

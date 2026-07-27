@@ -14,4 +14,6 @@ public interface LiftSubmissionRepository extends JpaRepository<LiftSubmission, 
     List<LiftSubmission> findByStatusOrderByDotsScoreDesc(SubmissionStatus status);
 
     List<LiftSubmission> findBySubmittedByOrderBySubmittedAtDesc(User submittedBy);
+
+    List<LiftSubmission> findBySubmittedBy(User submittedBy);
 }

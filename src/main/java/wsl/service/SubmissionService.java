@@ -1,6 +1,7 @@
 package wsl.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import wsl.model.LiftEquipment;
 import wsl.model.LiftSubmission;
@@ -118,6 +119,21 @@ public class SubmissionService {
 
     public List<LiftSubmission> submissionsFor(User user) {
         return submissionRepository.findBySubmittedByOrderBySubmittedAtDesc(user);
+    }
+
+    /**
+     * Wipes a lifter's submissions (and their proof media) as part of clearing
+     * the athlete entirely — see {@link UserService#deleteAthlete}.
+     */
+    @Transactional
+    public void deleteAllSubmissionsFor(User user) {
+        List<LiftSubmission> submissions = submissionRepository.findBySubmittedBy(user);
+        submissionRepository.deleteAll(submissions);
+        for (LiftSubmission submission : submissions) {
+            if (submission.getMediaFilename() != null) {
+                fileStorageService.delete(submission.getMediaFilename());
+            }
+        }
     }
 
     private LiftSubmission getPendingOrThrow(Long id) {

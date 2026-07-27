@@ -28,15 +28,17 @@ body {
 }
 
 .nav .brand {
-    display: inline-block;
-    font-weight: 800;
-    font-size: 0.95rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: white;
-    background: var(--accent);
+    display: inline-flex;
+    align-items: center;
     text-decoration: none;
-    padding: 0.45rem 0.9rem;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.nav .brand img {
+    display: block;
+    height: 64px;
+    width: auto;
     border-radius: 6px;
 }
 

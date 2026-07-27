@@ -122,6 +122,29 @@ public class AdminReviewController {
         return "redirect:/admin/queue";
     }
 
+    @PostMapping("/admin/users/reset-password")
+    public String resetPassword(@RequestParam String username, RedirectAttributes redirectAttributes) {
+        try {
+            userService.resetPasswordToDefault(username);
+            redirectAttributes.addFlashAttribute("resetPasswordResult",
+                    "Password for " + username + " reset to \"" + UserService.DEFAULT_RESET_PASSWORD + "\".");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("resetPasswordError", e.getMessage());
+        }
+        return "redirect:/admin/queue";
+    }
+
+    @PostMapping("/admin/users/clear")
+    public String clearAthlete(@RequestParam String username, RedirectAttributes redirectAttributes) {
+        try {
+            userService.deleteAthlete(username);
+            redirectAttributes.addFlashAttribute("clearAthleteResult", username + " and all their lifts were cleared.");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("clearAthleteError", e.getMessage());
+        }
+        return "redirect:/admin/queue";
+    }
+
     @PostMapping("/admin/seed-lifters")
     public String seedLifters(@AuthenticationPrincipal UserDetails principal, RedirectAttributes redirectAttributes) {
         int created = openPowerliftingSeedService.seedFromOpenPowerlifting(SEED_TARGET_COUNT, currentUser(principal));
