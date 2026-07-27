@@ -14,4 +14,13 @@ public class UnitFormatter {
     public double forDisplay(double kg, String unit) {
         return "lb".equals(unit) ? kg * KG_TO_LB : kg;
     }
+
+    /**
+     * Inverse of {@link #forDisplay}: converts a value entered in the given
+     * unit back to the canonical kg used for storage, DOTS, and weight-class
+     * classification.
+     */
+    public double toKg(double value, String unit) {
+        return "lb".equals(unit) ? value / KG_TO_LB : value;
+    }
 }

@@ -2,20 +2,29 @@ package wsl.dto;
 
 public class SubmissionForm {
 
-    private double bodyweightKg;
+    private double bodyweight;
+    private String unit = "kg";
     private String gender;
     private String equipment = "raw";
-    private Double squatWeightKg;
-    private Double benchWeightKg;
-    private Double deadliftWeightKg;
-    private Double totalWeightKg;
+    private Double squatWeight;
+    private Double benchWeight;
+    private Double deadliftWeight;
+    private Double totalWeight;
 
-    public double getBodyweightKg() {
-        return bodyweightKg;
+    public double getBodyweight() {
+        return bodyweight;
     }
 
-    public void setBodyweightKg(double bodyweightKg) {
-        this.bodyweightKg = bodyweightKg;
+    public void setBodyweight(double bodyweight) {
+        this.bodyweight = bodyweight;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+
+    public void setUnit(String unit) {
+        this.unit = unit;
     }
 
     public String getGender() {
@@ -34,35 +43,35 @@ public class SubmissionForm {
         this.equipment = equipment;
     }
 
-    public Double getSquatWeightKg() {
-        return squatWeightKg;
+    public Double getSquatWeight() {
+        return squatWeight;
     }
 
-    public void setSquatWeightKg(Double squatWeightKg) {
-        this.squatWeightKg = squatWeightKg;
+    public void setSquatWeight(Double squatWeight) {
+        this.squatWeight = squatWeight;
     }
 
-    public Double getBenchWeightKg() {
-        return benchWeightKg;
+    public Double getBenchWeight() {
+        return benchWeight;
     }
 
-    public void setBenchWeightKg(Double benchWeightKg) {
-        this.benchWeightKg = benchWeightKg;
+    public void setBenchWeight(Double benchWeight) {
+        this.benchWeight = benchWeight;
     }
 
-    public Double getDeadliftWeightKg() {
-        return deadliftWeightKg;
+    public Double getDeadliftWeight() {
+        return deadliftWeight;
     }
 
-    public void setDeadliftWeightKg(Double deadliftWeightKg) {
-        this.deadliftWeightKg = deadliftWeightKg;
+    public void setDeadliftWeight(Double deadliftWeight) {
+        this.deadliftWeight = deadliftWeight;
     }
 
-    public Double getTotalWeightKg() {
-        return totalWeightKg;
+    public Double getTotalWeight() {
+        return totalWeight;
     }
 
-    public void setTotalWeightKg(Double totalWeightKg) {
-        this.totalWeightKg = totalWeightKg;
+    public void setTotalWeight(Double totalWeight) {
+        this.totalWeight = totalWeight;
     }
 }

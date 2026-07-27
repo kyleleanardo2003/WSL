@@ -16,6 +16,7 @@ import wsl.model.User;
 import wsl.repository.UserRepository;
 import wsl.service.OpenPowerliftingService;
 import wsl.service.SubmissionService;
+import wsl.service.UnitFormatter;
 import wsl.service.UserService;
 
 import java.util.ArrayList;
@@ -29,13 +30,16 @@ public class SubmissionController {
     private final UserRepository userRepository;
     private final UserService userService;
     private final OpenPowerliftingService openPowerliftingService;
+    private final UnitFormatter unitFormatter;
 
     public SubmissionController(SubmissionService submissionService, UserRepository userRepository,
-                                 UserService userService, OpenPowerliftingService openPowerliftingService) {
+                                 UserService userService, OpenPowerliftingService openPowerliftingService,
+                                 UnitFormatter unitFormatter) {
         this.submissionService = submissionService;
         this.userRepository = userRepository;
         this.userService = userService;
         this.openPowerliftingService = openPowerliftingService;
+        this.unitFormatter = unitFormatter;
     }
 
     @GetMapping("/submit")
@@ -56,14 +60,16 @@ public class SubmissionController {
         LiftEquipment equipment = "equipped".equalsIgnoreCase(submissionForm.getEquipment())
                 ? LiftEquipment.EQUIPPED
                 : LiftEquipment.RAW;
+        String unit = "lb".equalsIgnoreCase(submissionForm.getUnit()) ? "lb" : "kg";
+        double bodyweightKg = unitFormatter.toKg(submissionForm.getBodyweight(), unit);
 
         record Entry(LiftType liftType, Double weightKg, MultipartFile media) {
         }
         List<Entry> entries = List.of(
-                new Entry(LiftType.SQUAT, submissionForm.getSquatWeightKg(), squatMedia),
-                new Entry(LiftType.BENCH, submissionForm.getBenchWeightKg(), benchMedia),
-                new Entry(LiftType.DEADLIFT, submissionForm.getDeadliftWeightKg(), deadliftMedia),
-                new Entry(LiftType.TOTAL, submissionForm.getTotalWeightKg(), totalMedia)
+                new Entry(LiftType.SQUAT, toKgOrNull(submissionForm.getSquatWeight(), unit), squatMedia),
+                new Entry(LiftType.BENCH, toKgOrNull(submissionForm.getBenchWeight(), unit), benchMedia),
+                new Entry(LiftType.DEADLIFT, toKgOrNull(submissionForm.getDeadliftWeight(), unit), deadliftMedia),
+                new Entry(LiftType.TOTAL, toKgOrNull(submissionForm.getTotalWeight(), unit), totalMedia)
         );
 
         List<String> errors = new ArrayList<>();
@@ -80,7 +86,7 @@ public class SubmissionController {
             }
             try {
                 submissionService.submit(submitter, entry.liftType(), entry.weightKg(),
-                        submissionForm.getBodyweightKg(), submissionForm.getGender(), equipment, entry.media());
+                        bodyweightKg, submissionForm.getGender(), equipment, entry.media());
                 submittedCount++;
             } catch (IllegalArgumentException e) {
                 errors.add(entry.liftType() + ": " + e.getMessage());
@@ -149,6 +155,10 @@ public class SubmissionController {
     private void populateMySubmissionsModel(Model model, User user) {
         model.addAttribute("submissions", submissionService.submissionsFor(user));
         model.addAttribute("user", user);
+    }
+
+    private Double toKgOrNull(Double value, String unit) {
+        return value == null ? null : unitFormatter.toKg(value, unit);
     }
 
     private User currentUser(UserDetails principal) {

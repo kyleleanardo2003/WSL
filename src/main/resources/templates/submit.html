@@ -12,8 +12,14 @@
     <div class="card">
         <p th:if="${error}" class="error" th:text="${error}"></p>
         <form class="stacked" th:action="@{/submit}" th:object="${submissionForm}" method="post" enctype="multipart/form-data">
-            <label>Bodyweight (kg)
-                <input type="number" step="0.5" th:field="*{bodyweightKg}" required>
+            <label>Units
+                <select id="unitSelect" th:field="*{unit}">
+                    <option value="kg">Kilograms (kg)</option>
+                    <option value="lb">Pounds (lb)</option>
+                </select>
+            </label>
+            <label>Bodyweight (<span class="unit-label" th:text="${submissionForm.unit}">kg</span>)
+                <input type="number" step="0.5" th:field="*{bodyweight}" required>
             </label>
             <label>Gender (for scoring)
                 <select th:field="*{gender}">
@@ -28,12 +34,13 @@
                 </select>
             </label>
 
-            <p><small>Fill in the lifts you want to submit this session — leave the rest blank.</small></p>
+            <p><small>Fill in the lifts you want to submit this session — leave the rest blank. Weight class is
+                assigned automatically from your bodyweight.</small></p>
 
             <fieldset>
                 <legend>Squat</legend>
-                <label>Weight lifted (kg)
-                    <input type="number" step="0.5" th:field="*{squatWeightKg}">
+                <label>Weight lifted (<span class="unit-label" th:text="${submissionForm.unit}">kg</span>)
+                    <input type="number" step="0.5" th:field="*{squatWeight}">
                 </label>
                 <label>Video or photo proof
                     <input type="file" name="squatMedia" accept="image/*,video/*">
@@ -42,8 +49,8 @@
 
             <fieldset>
                 <legend>Bench</legend>
-                <label>Weight lifted (kg)
-                    <input type="number" step="0.5" th:field="*{benchWeightKg}">
+                <label>Weight lifted (<span class="unit-label" th:text="${submissionForm.unit}">kg</span>)
+                    <input type="number" step="0.5" th:field="*{benchWeight}">
                 </label>
                 <label>Video or photo proof
                     <input type="file" name="benchMedia" accept="image/*,video/*">
@@ -52,8 +59,8 @@
 
             <fieldset>
                 <legend>Deadlift</legend>
-                <label>Weight lifted (kg)
-                    <input type="number" step="0.5" th:field="*{deadliftWeightKg}">
+                <label>Weight lifted (<span class="unit-label" th:text="${submissionForm.unit}">kg</span>)
+                    <input type="number" step="0.5" th:field="*{deadliftWeight}">
                 </label>
                 <label>Video or photo proof
                     <input type="file" name="deadliftMedia" accept="image/*,video/*">
@@ -62,8 +69,8 @@
 
             <fieldset>
                 <legend>Total</legend>
-                <label>Weight lifted (kg)
-                    <input type="number" step="0.5" th:field="*{totalWeightKg}">
+                <label>Weight lifted (<span class="unit-label" th:text="${submissionForm.unit}">kg</span>)
+                    <input type="number" step="0.5" th:field="*{totalWeight}">
                 </label>
                 <label>Video or photo proof
                     <input type="file" name="totalMedia" accept="image/*,video/*">
@@ -72,6 +79,13 @@
 
             <button type="submit">Submit for Review</button>
         </form>
+        <script>
+            document.getElementById('unitSelect').addEventListener('change', function () {
+                document.querySelectorAll('.unit-label').forEach(function (el) {
+                    el.textContent = this.value;
+                }, this);
+            });
+        </script>
     </div>
 </main>
 </body>
