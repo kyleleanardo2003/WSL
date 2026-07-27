@@ -14,6 +14,8 @@ import wsl.repository.UserRepository;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 @Service
@@ -57,11 +59,40 @@ public class UserService implements UserDetailsService {
         if (rawPassword == null || rawPassword.length() < 8) {
             throw new IllegalArgumentException("Password must be at least 8 characters.");
         }
-        if (userRepository.existsByUsername(normalizedUsername)) {
-            throw new IllegalArgumentException("Username is already taken.");
+
+        Optional<User> existing = userRepository.findByUsername(normalizedUsername);
+        if (existing.isPresent()) {
+            User user = existing.get();
+            if (user.isClaimed()) {
+                throw new IllegalArgumentException("Username is already taken.");
+            }
+            // An admin created this account for a lift entry but no one has
+            // registered into it yet — this registration claims it, taking
+            // over its existing lift history rather than erroring out.
+            user.setPasswordHash(passwordEncoder.encode(rawPassword));
+            user.setClaimed(true);
+            return userRepository.save(user);
         }
+
         User user = new User(normalizedUsername, passwordEncoder.encode(rawPassword), Role.USER);
         return userRepository.save(user);
+    }
+
+    /**
+     * Resolves the lifter an admin is adding a lift for: reuses an existing
+     * account (claimed or still-unclaimed) if the name matches, otherwise
+     * creates a new unclaimed placeholder with an unusable random password.
+     */
+    public User findOrCreateLifter(String name) {
+        String normalized = name == null ? "" : name.trim();
+        if (normalized.length() < 3) {
+            throw new IllegalArgumentException("Lifter name must be at least 3 characters.");
+        }
+        return userRepository.findByUsername(normalized).orElseGet(() -> {
+            User placeholder = new User(normalized, passwordEncoder.encode(UUID.randomUUID().toString()), Role.USER);
+            placeholder.setClaimed(false);
+            return userRepository.save(placeholder);
+        });
     }
 
     public User updateOpenPowerliftingUsername(User user, String openPowerliftingUsername) {
@@ -101,6 +132,7 @@ public class UserService implements UserDetailsService {
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getUsername())
                 .password(user.getPasswordHash())
+                .disabled(!user.isClaimed())
                 .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())))
                 .build();
     }

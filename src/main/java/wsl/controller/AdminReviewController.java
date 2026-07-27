@@ -5,15 +5,23 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import wsl.dto.AdminLiftForm;
+import wsl.model.LiftEquipment;
+import wsl.model.LiftType;
 import wsl.model.User;
 import wsl.repository.UserRepository;
 import wsl.service.OpenPowerliftingSeedService;
 import wsl.service.SubmissionService;
+import wsl.service.UnitFormatter;
+import wsl.service.UserService;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.NoSuchElementException;
 
 @Controller
@@ -24,18 +32,81 @@ public class AdminReviewController {
     private final SubmissionService submissionService;
     private final UserRepository userRepository;
     private final OpenPowerliftingSeedService openPowerliftingSeedService;
+    private final UserService userService;
+    private final UnitFormatter unitFormatter;
 
     public AdminReviewController(SubmissionService submissionService, UserRepository userRepository,
-                                  OpenPowerliftingSeedService openPowerliftingSeedService) {
+                                  OpenPowerliftingSeedService openPowerliftingSeedService,
+                                  UserService userService, UnitFormatter unitFormatter) {
         this.submissionService = submissionService;
         this.userRepository = userRepository;
         this.openPowerliftingSeedService = openPowerliftingSeedService;
+        this.userService = userService;
+        this.unitFormatter = unitFormatter;
     }
 
     @GetMapping("/admin/queue")
     public String queue(Model model) {
         model.addAttribute("submissions", submissionService.pendingQueue());
+        model.addAttribute("adminLiftForm", new AdminLiftForm());
         return "admin_queue";
+    }
+
+    @PostMapping("/admin/lifts/add")
+    public String addLift(@ModelAttribute AdminLiftForm form, @AuthenticationPrincipal UserDetails principal,
+                           Model model) {
+        User reviewer = currentUser(principal);
+        String unit = "lb".equalsIgnoreCase(form.getUnit()) ? "lb" : "kg";
+        LiftEquipment equipment = "equipped".equalsIgnoreCase(form.getEquipment())
+                ? LiftEquipment.EQUIPPED
+                : LiftEquipment.RAW;
+
+        List<String> errors = new ArrayList<>();
+        int addedCount = 0;
+        try {
+            User lifter = userService.findOrCreateLifter(form.getLifterName());
+            double bodyweightKg = unitFormatter.toKg(form.getBodyweight(), unit);
+
+            record Entry(LiftType liftType, Double weight) {
+            }
+            List<Entry> entries = List.of(
+                    new Entry(LiftType.SQUAT, toKgOrNull(form.getSquatWeight(), unit)),
+                    new Entry(LiftType.BENCH, toKgOrNull(form.getBenchWeight(), unit)),
+                    new Entry(LiftType.DEADLIFT, toKgOrNull(form.getDeadliftWeight(), unit)),
+                    new Entry(LiftType.TOTAL, toKgOrNull(form.getTotalWeight(), unit))
+            );
+            for (Entry entry : entries) {
+                if (entry.weight() == null || entry.weight() <= 0) {
+                    continue;
+                }
+                try {
+                    submissionService.submitByAdmin(lifter, entry.liftType(), entry.weight(), bodyweightKg,
+                            form.getGender(), equipment, reviewer);
+                    addedCount++;
+                } catch (IllegalArgumentException e) {
+                    errors.add(entry.liftType() + ": " + e.getMessage());
+                }
+            }
+            if (addedCount == 0 && errors.isEmpty()) {
+                errors.add("Enter at least one lift weight.");
+            }
+        } catch (IllegalArgumentException e) {
+            errors.add(e.getMessage());
+        }
+
+        if (!errors.isEmpty()) {
+            model.addAttribute("addLiftError", String.join(" ", errors));
+        }
+        if (addedCount > 0) {
+            model.addAttribute("addLiftResult", addedCount + " lift(s) added for " + form.getLifterName() + ".");
+        }
+        model.addAttribute("submissions", submissionService.pendingQueue());
+        model.addAttribute("adminLiftForm", errors.isEmpty() ? new AdminLiftForm() : form);
+        return "admin_queue";
+    }
+
+    private Double toKgOrNull(Double value, String unit) {
+        return value == null ? null : unitFormatter.toKg(value, unit);
     }
 
     @PostMapping("/admin/queue/{id}/approve")

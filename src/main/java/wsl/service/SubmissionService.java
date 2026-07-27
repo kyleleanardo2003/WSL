@@ -30,18 +30,7 @@ public class SubmissionService {
 
     public LiftSubmission submit(User submitter, LiftType liftType, double weightKg, double bodyweightKg,
                                   String gender, LiftEquipment equipment, MultipartFile media) {
-        if (liftType == null) {
-            throw new IllegalArgumentException("Choose a lift type.");
-        }
-        if (!Double.isFinite(weightKg) || weightKg <= 0 || weightKg > 500) {
-            throw new IllegalArgumentException("Weight lifted must be between 0 and 500 kg.");
-        }
-        if (!Double.isFinite(bodyweightKg) || bodyweightKg < 25 || bodyweightKg > 300) {
-            throw new IllegalArgumentException("Bodyweight must be between 25 and 300 kg.");
-        }
-        if (!"male".equalsIgnoreCase(gender) && !"female".equalsIgnoreCase(gender)) {
-            throw new IllegalArgumentException("Gender must be 'male' or 'female' for DOTS scoring.");
-        }
+        validate(liftType, weightKg, bodyweightKg, gender);
 
         String storedFilename = fileStorageService.store(media);
         try {
@@ -59,6 +48,44 @@ public class SubmissionService {
         } catch (RuntimeException e) {
             fileStorageService.delete(storedFilename);
             throw e;
+        }
+    }
+
+    /**
+     * Admin-entered lift on behalf of a lifter (who may not have an account
+     * yet — see {@link UserService#findOrCreateLifter}). No proof media and
+     * no review queue: the admin is the reviewer by virtue of entering it.
+     */
+    public LiftSubmission submitByAdmin(User lifter, LiftType liftType, double weightKg, double bodyweightKg,
+                                         String gender, LiftEquipment equipment, User reviewer) {
+        validate(liftType, weightKg, bodyweightKg, gender);
+
+        LiftSubmission submission = new LiftSubmission();
+        submission.setSubmittedBy(lifter);
+        submission.setLiftType(liftType);
+        submission.setWeightKg(weightKg);
+        submission.setBodyweightKg(bodyweightKg);
+        submission.setGender(gender);
+        submission.setEquipment(equipment == null ? LiftEquipment.RAW : equipment);
+        submission.setStatus(SubmissionStatus.APPROVED);
+        submission.setDotsScore(rankingService.calculateDots(weightKg, bodyweightKg, gender));
+        submission.setReviewedBy(reviewer);
+        submission.setReviewedAt(LocalDateTime.now());
+        return submissionRepository.save(submission);
+    }
+
+    private void validate(LiftType liftType, double weightKg, double bodyweightKg, String gender) {
+        if (liftType == null) {
+            throw new IllegalArgumentException("Choose a lift type.");
+        }
+        if (!Double.isFinite(weightKg) || weightKg <= 0 || weightKg > 500) {
+            throw new IllegalArgumentException("Weight lifted must be between 0 and 500 kg.");
+        }
+        if (!Double.isFinite(bodyweightKg) || bodyweightKg < 25 || bodyweightKg > 300) {
+            throw new IllegalArgumentException("Bodyweight must be between 25 and 300 kg.");
+        }
+        if (!"male".equalsIgnoreCase(gender) && !"female".equalsIgnoreCase(gender)) {
+            throw new IllegalArgumentException("Gender must be 'male' or 'female' for DOTS scoring.");
         }
     }
 

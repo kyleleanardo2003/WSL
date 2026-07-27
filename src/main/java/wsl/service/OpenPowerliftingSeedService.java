@@ -91,6 +91,7 @@ public class OpenPowerliftingSeedService {
         User lifter = new User(uniqueUsername(displayName),
                 passwordEncoder.encode(UUID.randomUUID().toString()), Role.USER);
         lifter.setOpenPowerliftingUsername(candidate.username());
+        lifter.setClaimed(false);
         userRepository.save(lifter);
 
         for (LiftSubmission submission : submissions) {

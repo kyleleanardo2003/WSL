@@ -15,6 +15,66 @@
             <button type="submit">Load real lifters from OpenPowerlifting</button>
         </form>
     </div>
+
+    <div class="card">
+        <h2>Add a Lift for a Lifter</h2>
+        <p><small>If the name doesn't match an existing account, a placeholder account is created.
+            The lifter can later register with that exact username to claim it, log in, and submit
+            their own lifts going forward.</small></p>
+        <p th:if="${addLiftError}" class="error" th:text="${addLiftError}"></p>
+        <p th:if="${addLiftResult}" class="status-APPROVED" th:text="${addLiftResult}"></p>
+        <form class="stacked" th:action="@{/admin/lifts/add}" th:object="${adminLiftForm}" method="post">
+            <label>Lifter name (this becomes their username if they later register)
+                <input type="text" th:field="*{lifterName}" required minlength="3">
+            </label>
+            <label>Units
+                <select id="adminUnitSelect" th:field="*{unit}">
+                    <option value="kg">Kilograms (kg)</option>
+                    <option value="lb">Pounds (lb)</option>
+                </select>
+            </label>
+            <label>Bodyweight (<span class="admin-unit-label" th:text="${adminLiftForm.unit}">kg</span>)
+                <input type="number" step="0.5" th:field="*{bodyweight}" required>
+            </label>
+            <label>Gender (for scoring)
+                <select th:field="*{gender}">
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                </select>
+            </label>
+            <label>Equipment
+                <select th:field="*{equipment}">
+                    <option value="raw">Raw (incl. sleeves/wraps)</option>
+                    <option value="equipped">Equipped (single/multi-ply)</option>
+                </select>
+            </label>
+
+            <p><small>Fill in the lifts to add — leave the rest blank. Entries are approved immediately,
+                no proof media required.</small></p>
+
+            <label>Squat (<span class="admin-unit-label" th:text="${adminLiftForm.unit}">kg</span>)
+                <input type="number" step="0.5" th:field="*{squatWeight}">
+            </label>
+            <label>Bench (<span class="admin-unit-label" th:text="${adminLiftForm.unit}">kg</span>)
+                <input type="number" step="0.5" th:field="*{benchWeight}">
+            </label>
+            <label>Deadlift (<span class="admin-unit-label" th:text="${adminLiftForm.unit}">kg</span>)
+                <input type="number" step="0.5" th:field="*{deadliftWeight}">
+            </label>
+            <label>Total (<span class="admin-unit-label" th:text="${adminLiftForm.unit}">kg</span>)
+                <input type="number" step="0.5" th:field="*{totalWeight}">
+            </label>
+
+            <button type="submit">Add Lift(s)</button>
+        </form>
+        <script>
+            document.getElementById('adminUnitSelect').addEventListener('change', function () {
+                document.querySelectorAll('.admin-unit-label').forEach(function (el) {
+                    el.textContent = this.value;
+                }, this);
+            });
+        </script>
+    </div>
     <p th:if="${#lists.isEmpty(submissions)}">Nothing waiting for review.</p>
     <div class="card" th:each="s : ${submissions}">
         <p>

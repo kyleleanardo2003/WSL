@@ -26,6 +26,15 @@ public class User {
 
     private String instagramHandle;
 
+    /**
+     * False for placeholder accounts created by an admin (manual lift entry
+     * or the OpenPowerlifting seeder) that no one has registered into yet.
+     * The account has an unguessable random password and cannot log in until
+     * someone registers with the matching username, which claims it.
+     */
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean claimed = true;
+
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public User() {}
@@ -78,6 +87,14 @@ public class User {
 
     public void setInstagramHandle(String instagramHandle) {
         this.instagramHandle = instagramHandle;
+    }
+
+    public boolean isClaimed() {
+        return claimed;
+    }
+
+    public void setClaimed(boolean claimed) {
+        this.claimed = claimed;
     }
 
     public LocalDateTime getCreatedAt() {

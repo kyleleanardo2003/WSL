@@ -10,6 +10,8 @@
 <main>
     <h1>Create an Account</h1>
     <div class="card">
+        <p><small>If an admin already added lifts for you, register with that exact name to claim your
+            account and history.</small></p>
         <p th:if="${error}" class="error" th:text="${error}"></p>
         <form class="stacked" th:action="@{/register}" th:object="${registrationForm}" method="post">
             <label>Username
