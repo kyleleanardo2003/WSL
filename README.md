@@ -37,10 +37,7 @@ src/main/java/wsl/
 src/main/resources/templates/   Thymeleaf pages
 ```
 
-## Screenshots
-<!-- Add a screenshot: docs/screenshot.png -->
-
-## What I learned (draft for Kyle to edit)
+## What I learned 
 - Securing routes by role with Spring Security and storing hashed passwords.
 - Handling file uploads and serving them back from disk.
 - Calling an external data source (OpenPowerlifting) and turning it into ranked results.
